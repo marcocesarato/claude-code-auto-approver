@@ -22,6 +22,7 @@ final class Monitor {
     private var cooldown = 0
     private var warnedUntrusted = false
     private var sleepAssertion: IOPMAssertionID = 0
+    private var screenAssertion: IOPMAssertionID = 0
 
     func start() {
         let t = DispatchSource.makeTimerSource(queue: queue)
@@ -81,18 +82,25 @@ final class Monitor {
         }
     }
 
-    /// While auto-approve is on the Mac does not idle-sleep; the display still may, and
-    /// the screen may lock. A closed lid on battery still sleeps.
-    private func keepAwake(_ on: Bool) {
-        if on, sleepAssertion == 0 {
-            let r = IOPMAssertionCreateWithName(kIOPMAssertionTypePreventUserIdleSystemSleep as CFString,
-                                                IOPMAssertionLevel(kIOPMAssertionLevelOn),
-                                                "\(Product.name): auto-approve on" as CFString, &sleepAssertion)
-            log(r == kIOReturnSuccess ? "☕️ Keeping the Mac awake" : "⚠️  Could not keep the Mac awake (\(r))")
-        } else if !on, sleepAssertion != 0 {
-            IOPMAssertionRelease(sleepAssertion)
-            sleepAssertion = 0
-            log("💤 The Mac may sleep again")
+    /// While auto-approve is on the Mac does not idle-sleep. The display still may, and the
+    /// screen may lock, unless "Keep the screen on" holds it on as a call does. A closed lid on
+    /// battery still sleeps. Call on the main thread; again after that setting changes.
+    func keepAwake(_ on: Bool) {
+        hold(&sleepAssertion, kIOPMAssertionTypePreventUserIdleSystemSleep, on,
+             "☕️ Keeping the Mac awake", "💤 The Mac may sleep again")
+        hold(&screenAssertion, kIOPMAssertionTypePreventUserIdleDisplaySleep, on && Settings.keepScreenOn,
+             "🖥 Keeping the screen on", "🌙 The screen may turn off again")
+    }
+
+    private func hold(_ assertion: inout IOPMAssertionID, _ type: String, _ on: Bool, _ held: String, _ released: String) {
+        if on, assertion == 0 {
+            let r = IOPMAssertionCreateWithName(type as CFString, IOPMAssertionLevel(kIOPMAssertionLevelOn),
+                                                "\(Product.name): auto-approve on" as CFString, &assertion)
+            log(r == kIOReturnSuccess ? held : "⚠️  Could not hold \(type) (\(r))")
+        } else if !on, assertion != 0 {
+            IOPMAssertionRelease(assertion)
+            assertion = 0
+            log(released)
         }
     }
 }

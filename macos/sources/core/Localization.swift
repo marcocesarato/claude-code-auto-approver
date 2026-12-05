@@ -15,7 +15,7 @@ public enum L10n {
         case approvals, noActivity, labelsTitle, labelsHint, save, launchAtLogin, hide
         case edit, cut, copy, paste, selectAll, window, minimize, close
         case search, noResults, pages, approvedToday, lastApproval, noneYet, recent, showAll, manage, openChats, skippedChats
-        case accessibility, granted, notGranted, keepAwake, keepAwakeBody, all, notifications, openNow, skippedClosed
+        case accessibility, granted, notGranted, keepAwake, keepAwakeBody, keepScreenOn, keepScreenOnBody, all, notifications, openNow, skippedClosed
         case general, files, showInFinder, about, builtInLabels, license
     }
 
@@ -39,7 +39,8 @@ public enum L10n {
                .search: "Search", .noResults: "No results", .pages: "Pages", .approvedToday: "Approved today", .lastApproval: "Last approval", .noneYet: "None yet",
                .recent: "Recent", .showAll: "Show all", .manage: "Manage", .openChats: "Open chats",
                .skippedChats: "Skipped chats", .accessibility: "Accessibility", .granted: "Granted", .notGranted: "Not granted",
-               .keepAwake: "Keeps the Mac awake", .keepAwakeBody: "While it approves, the Mac does not go to sleep on its own. The screen can still lock.", .all: "All", .notifications: "Notifications",
+               .keepAwake: "Keeps the Mac awake", .keepAwakeBody: "While it approves, the Mac does not go to sleep on its own.",
+               .keepScreenOn: "Keep the screen on", .keepScreenOnBody: "While it approves, the display stays on and the screen does not lock on its own, as in a call. Uses more battery.", .all: "All", .notifications: "Notifications",
                .openNow: "Open now", .skippedClosed: "Skipped, not open", .general: "General", .files: "Files",
                .showInFinder: "Show in Finder", .about: "About", .builtInLabels: "Built-in labels", .license: "License"],
         "it": [.running: "\(name) è attivo", .runningBody: "I prompt di permesso di Claude vengono accettati automaticamente",
@@ -58,7 +59,8 @@ public enum L10n {
                .search: "Cerca", .noResults: "Nessun risultato", .pages: "Pagine", .approvedToday: "Approvati oggi", .lastApproval: "Ultima approvazione", .noneYet: "Ancora nessuna",
                .recent: "Recenti", .showAll: "Mostra tutte", .manage: "Gestisci", .openChats: "Chat aperte",
                .skippedChats: "Chat saltate", .accessibility: "Accessibilità", .granted: "Concesso", .notGranted: "Non concesso",
-               .keepAwake: "Tiene sveglio il Mac", .keepAwakeBody: "Mentre approva, il Mac non va in stop da solo. Lo schermo può comunque bloccarsi.", .all: "Tutte", .notifications: "Notifiche",
+               .keepAwake: "Tiene sveglio il Mac", .keepAwakeBody: "Mentre approva, il Mac non va in stop da solo.",
+               .keepScreenOn: "Tieni acceso lo schermo", .keepScreenOnBody: "Mentre approva, lo schermo resta acceso e non si blocca da solo, come in una chiamata. Consuma più batteria.", .all: "Tutte", .notifications: "Notifiche",
                .openNow: "Aperte ora", .skippedClosed: "Saltate, non aperte", .general: "Generali", .files: "File",
                .showInFinder: "Mostra nel Finder", .about: "Info", .builtInLabels: "Etichette predefinite", .license: "Licenza"],
         "de": [.running: "\(name) ist aktiv", .runningBody: "Berechtigungsanfragen von Claude werden automatisch akzeptiert",
@@ -77,7 +79,8 @@ public enum L10n {
                .search: "Suchen", .noResults: "Keine Treffer", .pages: "Seiten", .approvedToday: "Heute freigegeben", .lastApproval: "Letzte Freigabe", .noneYet: "Noch keine",
                .recent: "Zuletzt", .showAll: "Alle anzeigen", .manage: "Verwalten", .openChats: "Offene Chats",
                .skippedChats: "Übersprungene Chats", .accessibility: "Bedienungshilfen", .granted: "Erteilt", .notGranted: "Nicht erteilt",
-               .keepAwake: "Hält den Mac wach", .keepAwakeBody: "Während der Freigabe geht der Mac nicht von selbst in den Ruhezustand. Der Bildschirm kann sich trotzdem sperren.", .all: "Alle", .notifications: "Mitteilungen",
+               .keepAwake: "Hält den Mac wach", .keepAwakeBody: "Während der Freigabe geht der Mac nicht von selbst in den Ruhezustand.",
+               .keepScreenOn: "Bildschirm eingeschaltet lassen", .keepScreenOnBody: "Während der Freigabe bleibt der Bildschirm an und sperrt sich nicht von selbst, wie bei einem Anruf. Verbraucht mehr Akku.", .all: "Alle", .notifications: "Mitteilungen",
                .openNow: "Jetzt geöffnet", .skippedClosed: "Übersprungen, nicht geöffnet", .general: "Allgemein", .files: "Dateien",
                .showInFinder: "Im Finder zeigen", .about: "Über", .builtInLabels: "Eingebaute Beschriftungen", .license: "Lizenz"],
         "es": [.running: "\(name) está activo", .runningBody: "Las solicitudes de permiso de Claude se aceptan automáticamente",
@@ -96,7 +99,8 @@ public enum L10n {
                .search: "Buscar", .noResults: "Sin resultados", .pages: "Páginas", .approvedToday: "Aprobados hoy", .lastApproval: "Última aprobación", .noneYet: "Ninguna todavía",
                .recent: "Recientes", .showAll: "Ver todo", .manage: "Gestionar", .openChats: "Chats abiertos",
                .skippedChats: "Chats omitidos", .accessibility: "Accesibilidad", .granted: "Concedido", .notGranted: "No concedido",
-               .keepAwake: "Mantiene el Mac despierto", .keepAwakeBody: "Mientras aprueba, el Mac no entra en reposo por sí solo. La pantalla puede bloquearse igualmente.", .all: "Todas", .notifications: "Notificaciones",
+               .keepAwake: "Mantiene el Mac despierto", .keepAwakeBody: "Mientras aprueba, el Mac no entra en reposo por sí solo.",
+               .keepScreenOn: "Mantener la pantalla encendida", .keepScreenOnBody: "Mientras aprueba, la pantalla sigue encendida y no se bloquea sola, como en una llamada. Consume más batería.", .all: "Todas", .notifications: "Notificaciones",
                .openNow: "Abiertos ahora", .skippedClosed: "Omitidos, no abiertos", .general: "General", .files: "Archivos",
                .showInFinder: "Mostrar en el Finder", .about: "Acerca de", .builtInLabels: "Etiquetas predeterminadas", .license: "Licencia"],
         "fr": [.running: "\(name) est actif", .runningBody: "Les demandes d’autorisation de Claude sont acceptées automatiquement",
@@ -115,7 +119,8 @@ public enum L10n {
                .search: "Rechercher", .noResults: "Aucun résultat", .pages: "Pages", .approvedToday: "Approuvés aujourd’hui", .lastApproval: "Dernière approbation", .noneYet: "Aucune pour l’instant",
                .recent: "Récents", .showAll: "Tout afficher", .manage: "Gérer", .openChats: "Chats ouverts",
                .skippedChats: "Chats ignorés", .accessibility: "Accessibilité", .granted: "Accordée", .notGranted: "Non accordée",
-               .keepAwake: "Garde le Mac éveillé", .keepAwakeBody: "Pendant l’approbation, le Mac ne se met pas en veille de lui-même. L’écran peut quand même se verrouiller.", .all: "Toutes", .notifications: "Notifications",
+               .keepAwake: "Garde le Mac éveillé", .keepAwakeBody: "Pendant l’approbation, le Mac ne se met pas en veille de lui-même.",
+               .keepScreenOn: "Garder l’écran allumé", .keepScreenOnBody: "Pendant l’approbation, l’écran reste allumé et ne se verrouille pas de lui-même, comme pendant un appel. Consomme plus de batterie.", .all: "Toutes", .notifications: "Notifications",
                .openNow: "Ouverts maintenant", .skippedClosed: "Ignorés, non ouverts", .general: "Général", .files: "Fichiers",
                .showInFinder: "Afficher dans le Finder", .about: "À propos", .builtInLabels: "Libellés intégrés", .license: "Licence"],
         "pt": [.running: "\(name) está ativo", .runningBody: "Os pedidos de permissão do Claude são aceitos automaticamente",
@@ -134,7 +139,8 @@ public enum L10n {
                .search: "Buscar", .noResults: "Nenhum resultado", .pages: "Páginas", .approvedToday: "Aprovados hoje", .lastApproval: "Última aprovação", .noneYet: "Nenhuma ainda",
                .recent: "Recentes", .showAll: "Mostrar tudo", .manage: "Gerenciar", .openChats: "Chats abertos",
                .skippedChats: "Chats ignorados", .accessibility: "Acessibilidade", .granted: "Concedida", .notGranted: "Não concedida",
-               .keepAwake: "Mantém o Mac acordado", .keepAwakeBody: "Enquanto aprova, o Mac não entra em repouso sozinho. A tela ainda pode bloquear.", .all: "Todas", .notifications: "Notificações",
+               .keepAwake: "Mantém o Mac acordado", .keepAwakeBody: "Enquanto aprova, o Mac não entra em repouso sozinho.",
+               .keepScreenOn: "Manter a tela ligada", .keepScreenOnBody: "Enquanto aprova, a tela fica ligada e não bloqueia sozinha, como em uma chamada. Gasta mais bateria.", .all: "Todas", .notifications: "Notificações",
                .openNow: "Abertos agora", .skippedClosed: "Ignorados, não abertos", .general: "Geral", .files: "Arquivos",
                .showInFinder: "Mostrar no Finder", .about: "Sobre", .builtInLabels: "Rótulos padrão", .license: "Licença"],
         "ja": [.running: "\(name) が有効です", .runningBody: "Claude の許可リクエストを自動的に承認します",
@@ -153,7 +159,8 @@ public enum L10n {
                .search: "検索", .noResults: "結果なし", .pages: "ページ", .approvedToday: "今日の承認", .lastApproval: "最後の承認", .noneYet: "まだありません",
                .recent: "最近", .showAll: "すべて表示", .manage: "管理", .openChats: "開いているチャット",
                .skippedChats: "スキップ中のチャット", .accessibility: "アクセシビリティ", .granted: "許可済み", .notGranted: "未許可",
-               .keepAwake: "Macをスリープさせません", .keepAwakeBody: "承認中はMacが自動でスリープしません。画面のロックは引き続き行われます。", .all: "すべて", .notifications: "通知",
+               .keepAwake: "Macをスリープさせません", .keepAwakeBody: "承認中はMacが自動でスリープしません。",
+               .keepScreenOn: "画面をオンのままにする", .keepScreenOnBody: "承認中は通話中と同じように画面がオンのままになり、自動でロックされません。バッテリーの消費が増えます。", .all: "すべて", .notifications: "通知",
                .openNow: "現在開いている", .skippedClosed: "スキップ中（開いていない）", .general: "一般", .files: "ファイル",
                .showInFinder: "Finderで表示", .about: "情報", .builtInLabels: "既定のラベル", .license: "ライセンス"],
     ]

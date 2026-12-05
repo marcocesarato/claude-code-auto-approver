@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Keep the screen on**, in Settings, holds the display on while auto-approve is on, as a call
+  does, so the screen does not lock on its own.
+
 ## 1.1.1
 
 - While auto-approve is paused, the Status page says the prompts wait for you, instead of

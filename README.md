@@ -76,7 +76,7 @@ watch, and check the log for each approval it made.
 | 🔔 **Background sessions** | A prompt from a chat you are not looking at arrives as a notification, and it is answered there. |
 | ⏸️ **Timed pause** | Pause for 5, 15 or 30 minutes, 1, 3 or 6 hours, or until you resume. A timed pause ends by itself. |
 | 🙅 **Skip chats** | Tick a chat and its prompts are left for you, in the window and on its notifications. |
-| ☕ **Keeps working** | Stops idle sleep while on, so prompts are still answered with the display off or the screen locked. |
+| ☕ **Keeps working** | Stops idle sleep while on, so prompts are still answered with the display off or the screen locked. **Keep the screen on** in Settings also holds the display on, as a call does. |
 | 🌍 **Speaks your language** | Recognises the button in every language the Claude app offers. Its own menu is in English, Italian, German, Spanish, French, Portuguese and Japanese. |
 | 🪶 **Small and private** | A single native app with no dependencies. It makes no network calls and keeps no data beyond a local log. |
 
@@ -231,6 +231,10 @@ check, so no restart is needed.
 <summary><b>The Mac went to sleep anyway</b></summary>
 
 The app prevents idle sleep only. A closed lid on battery power still puts the Mac to sleep.
+
+If the display turning off or the screen locking is the problem, turn on **Keep the screen on**
+in Settings. It holds the display on while auto-approve is on, the way a video call does, so
+the screen does not lock on its own. Lock it by hand when you leave.
 </details>
 
 ## ❓ FAQ

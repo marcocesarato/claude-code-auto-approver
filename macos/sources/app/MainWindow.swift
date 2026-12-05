@@ -387,7 +387,7 @@ private struct DetailView: View {
         case .status: StatusPane(model: model)
         case .activity: ActivityPane(model: model)
         case .chats: ChatsPane(model: model)
-        case .settings: SettingsPane()
+        case .settings: SettingsPane(monitor: model.monitor)
         }
         }
     }
@@ -567,6 +567,8 @@ struct EmptyState: View {
 }
 
 private struct SettingsPane: View {
+    let monitor: Monitor
+    @State private var screenOn = Settings.keepScreenOn
     @State private var labels = Settings.readLabels() ?? ""
     @State private var saved = Settings.readLabels() ?? ""
     @State private var atLogin = SMAppService.mainApp.status == .enabled
@@ -585,6 +587,13 @@ private struct SettingsPane: View {
                     Divider().padding(.leading, 50)
                     row(Badge(symbol: "cup.and.saucer.fill", colors: Tone.awake, size: 36), L10n.t(.keepAwake),
                         detail: L10n.t(.keepAwakeBody)) { EmptyView() }
+                    Divider().padding(.leading, 50)
+                    row(Badge(symbol: "display", colors: Tone.awake, size: 36), L10n.t(.keepScreenOn),
+                        detail: L10n.t(.keepScreenOnBody)) {
+                        Toggle(L10n.t(.keepScreenOn), isOn: Binding(get: { screenOn }, set: setScreenOn))
+                            .toggleStyle(.switch)
+                            .labelsHidden()
+                    }
                 }
                 .padding(.horizontal, 18)
                 .padding(.vertical, 6)
@@ -677,6 +686,12 @@ private struct SettingsPane: View {
             trailing()
         }
         .padding(.vertical, 11)
+    }
+
+    private func setScreenOn(_ on: Bool) {
+        screenOn = on
+        Settings.keepScreenOn = on
+        monitor.keepAwake(monitor.active)
     }
 
     private func setOpenAtLogin(_ on: Bool) {

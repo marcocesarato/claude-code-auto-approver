@@ -55,6 +55,12 @@ enum Settings {
         }
     }
 
+    /// Holds the display on while auto-approve is on, so the screen does not lock on its own.
+    static var keepScreenOn: Bool {
+        get { UserDefaults.standard.bool(forKey: "keepScreenOn") }
+        set { UserDefaults.standard.set(newValue, forKey: "keepScreenOn") }
+    }
+
     static var version: String {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "dev"
     }
