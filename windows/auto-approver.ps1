@@ -140,13 +140,37 @@ function New-Icon([System.Drawing.Color]$color) {
 $iconOn  = New-Icon ([System.Drawing.Color]::FromArgb(89, 209, 166))
 $iconOff = New-Icon ([System.Drawing.Color]::Gray)
 
-$state = @{ Active = $true; Cooldown = 0; Accepted = 0 }
+$state = @{ Active = $true; Cooldown = 0; Accepted = 0; Awake = $false; Screen = $false }
+
+# While auto-approve is on the PC does not idle-sleep. The display still may, and the screen
+# may lock, unless "Keep the screen on" holds it on as a call does. Call on the UI thread:
+# the request lasts as long as the thread that made it.
+Add-Type -Namespace ClaudeCodeAutoApprover -Name Power -MemberDefinition @'
+[DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint esFlags);
+'@
+$screenFlag = Join-Path $dataDir 'keep-screen-on'
+function Keep-Awake([bool]$on) {
+    $screen = $on -and (Test-Path $screenFlag)
+    if ($on -eq $state.Awake -and $screen -eq $state.Screen) { return }
+    # ES_CONTINUOUS, plus ES_SYSTEM_REQUIRED and ES_DISPLAY_REQUIRED when held.
+    $flags = 2147483648 + $(if ($on) { 1 } else { 0 }) + $(if ($screen) { 2 } else { 0 })
+    if ([ClaudeCodeAutoApprover.Power]::SetThreadExecutionState([uint32]$flags) -eq 0) {
+        Log '⚠️  Could not keep the PC awake'
+        return
+    }
+    if ($on -ne $state.Awake) { Log $(if ($on) { '☕️ Keeping the PC awake' } else { '💤 The PC may sleep again' }) }
+    if ($screen -ne $state.Screen) { Log $(if ($screen) { '🖥 Keeping the screen on' } else { '🌙 The screen may turn off again' }) }
+    $state.Awake = $on
+    $state.Screen = $screen
+}
 
 $menu     = New-Object System.Windows.Forms.ContextMenuStrip
 $status   = $menu.Items.Add('Auto-approve on')
 $status.Enabled = $false
 [void]$menu.Items.Add('-')
 $pause    = $menu.Items.Add('Pause')
+$screenOn = $menu.Items.Add('Keep the screen on')
+$screenOn.Checked = Test-Path $screenFlag
 $openLog  = $menu.Items.Add('Open log')
 [void]$menu.Items.Add('-')
 $quit     = $menu.Items.Add('Quit')
@@ -163,6 +187,12 @@ $pause.Add_Click({
     $pause.Text  = if ($state.Active) { 'Pause' } else { 'Resume' }
     $tray.Icon   = if ($state.Active) { $iconOn } else { $iconOff }
     Log $(if ($state.Active) { '▶️ Monitor ripreso' } else { '⏹ Monitor in pausa' })
+    Keep-Awake $state.Active
+})
+$screenOn.Add_Click({
+    if (Test-Path $screenFlag) { Remove-Item $screenFlag } else { New-Item -ItemType File $screenFlag | Out-Null }
+    $screenOn.Checked = Test-Path $screenFlag
+    Keep-Awake $state.Active
 })
 $openLog.Add_Click({ Start-Process notepad.exe $logPath })
 $quit.Add_Click({
@@ -191,6 +221,7 @@ $timer.Add_Tick({
 })
 
 Log "🚀 Claude Code - Auto Approver for Windows started — pressing: $((Get-Wanted) -join ', ')"
+Keep-Awake $true
 $timer.Start()
 [System.Windows.Forms.Application]::Run()
 $timer.Stop()

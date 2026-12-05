@@ -4,6 +4,8 @@
 
 - **Keep the screen on**, in Settings, holds the display on while auto-approve is on, as a call
   does, so the screen does not lock on its own.
+- On Windows, the PC no longer idle-sleeps while auto-approve is on, and **Keep the screen on**
+  is in the tray menu.
 
 ## 1.1.1
 

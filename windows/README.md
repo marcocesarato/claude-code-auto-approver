@@ -15,6 +15,9 @@ The script is copied to `%LOCALAPPDATA%\ClaudeCodeAutoApprover`, started, and st
 sign-in. A green dot in the tray means it is active; its menu pauses it, opens the log or
 quits. No permission needs granting.
 
+While it is active the PC does not idle-sleep. **Keep the screen on**, in the tray menu, also
+holds the display on, as a call does, so the screen does not lock on its own.
+
 ## When a prompt is not accepted
 
 Open the log from the tray menu (`%LOCALAPPDATA%\ClaudeCodeAutoApprover\ClaudeCodeAutoApprover.log`):
