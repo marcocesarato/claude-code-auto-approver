@@ -440,13 +440,7 @@ private struct HeroCard: View {
             .padding(.vertical, 28)
             .frame(maxWidth: .infinity, minHeight: 260)
             // The scene is a background, so its size is never the card's.
-            .background {
-                if model.active {
-                    KeyScene(artwork: artwork, inset: inset, animates: model.windowVisible && !Demo.on)
-                } else {
-                    WoodlandScene(artwork: artwork, inset: inset, animates: model.windowVisible && !Demo.on)
-                }
-            }
+            .background { HeroStage(active: model.active, visible: model.windowVisible, artwork: artwork, inset: inset) }
             .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
             .shadow(color: .black.opacity(0.12), radius: 24, y: 12)
     }
@@ -505,6 +499,58 @@ private struct HeroCard: View {
                     // Room for the woodpecker, which the card's background draws.
                     Color.clear.frame(width: size, height: size * 0.8)
                 }
+        }
+    }
+}
+
+/// The hero's scene, by state, and the woodpecker's comings and goings: it flies in when the
+/// page appears and when the window comes back on screen, and when the state changes it flies
+/// out, the scene changes, and it flies into the new one. With Reduce Motion it stays put.
+private struct HeroStage: View {
+    let active: Bool
+    let visible: Bool
+    let artwork: CGFloat
+    let inset: CGFloat
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The state whose scene is shown: it follows `active` once the bird has flown out.
+    @State private var shown: Bool?
+    @State private var flight = Flight(arrived: .distantPast)
+    /// Counts the state changes, so a flight out ended by a newer change changes nothing.
+    @State private var changes = 0
+
+    var body: some View {
+        let animates = visible && !Demo.on
+        ZStack {
+            if shown ?? active {
+                KeyScene(artwork: artwork, inset: inset, animates: animates, flight: flight).transition(.opacity)
+            } else {
+                WoodlandScene(artwork: artwork, inset: inset, animates: animates, flight: flight).transition(.opacity)
+            }
+        }
+        .onAppear { shown = active; arrive() }
+        .onChange(of: visible) { visible in if visible { arrive() } }
+        .onChange(of: active) { active in leave(for: active) }
+    }
+
+    private func arrive(after delay: TimeInterval = 0) {
+        flight = Flight(arrived: reduceMotion ? .distantPast : Date().addingTimeInterval(delay))
+    }
+
+    private func leave(for state: Bool) {
+        changes += 1
+        let change = changes
+        // Nobody sees a flight out of a hidden window: the bird flies in when it comes back.
+        guard visible, !reduceMotion else {
+            withAnimation(.easeInOut(duration: 0.35)) { shown = state }
+            arrive()
+            return
+        }
+        flight.leaving = Date()
+        DispatchQueue.main.asyncAfter(deadline: .now() + Flight.departure) {
+            guard change == changes else { return }
+            withAnimation(.easeInOut(duration: 0.35)) { shown = state }
+            arrive(after: 0.25)
         }
     }
 }

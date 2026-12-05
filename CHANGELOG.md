@@ -6,6 +6,8 @@
   does, so the screen does not lock on its own.
 - On Windows, the PC no longer idle-sleeps while auto-approve is on, and **Keep the screen on**
   is in the tray menu.
+- The woodpecker flies onto the Status page when it opens, and when auto-approve pauses or
+  resumes it flies off and into the new scene. With Reduce Motion it stays put.
 
 ## 1.1.1
 

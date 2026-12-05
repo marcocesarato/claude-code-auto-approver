@@ -1,4 +1,5 @@
 import AppKit
+import AutoApproverCore
 import ImageIO
 import SwiftUI
 
@@ -63,19 +64,51 @@ private func drawBubble(_ word: String, in context: inout GraphicsContext, at: C
     bubble.draw(text, at: .zero)
 }
 
+/// What the scene shows at a moment: the flight's phase while it animates, else the still frame.
+private func phase(of flight: Flight, at date: Date, animates: Bool) -> Flight.Phase {
+    animates ? flight.phase(at: date) : .pecking(Demo.on ? Demo.frame : 0)
+}
+
+/// Where a flight's frames go: its GIF frames more of the scene than the pecking loop's, reaching
+/// above the card's top edge and past its right one, so the bird arrives and leaves from beyond
+/// them. `above`, `wide` and `tall` are fractions of the loop's frame.
+private struct FlightFrame {
+    let above: CGFloat, wide: CGFloat, tall: CGFloat
+
+    func rect(around frame: CGRect) -> CGRect {
+        CGRect(x: frame.minX, y: frame.minY - frame.height * above, width: frame.width * wide, height: frame.height * tall)
+    }
+}
+
+/// The woodpecker for a phase: the loop's frame in place while it pecks, the flight's on its way
+/// in and out.
+private func drawBird(_ loop: PeckFrames, flying: PeckFrames, framed: FlightFrame, _ phase: Flight.Phase,
+                      in context: inout GraphicsContext, frame: CGRect) {
+    let (image, rect): (CGImage?, CGRect) = switch phase {
+    case .gone: (nil, frame)
+    case .pecking(let index): (loop.image(index), frame)
+    case .arriving(let index): (flying.image(index), framed.rect(around: frame))
+    case .leaving(let index): (flying.image(Flight.arrivalFrames + index), framed.rect(around: frame))
+    }
+    if let image { context.draw(Image(decorative: image, scale: 1), in: rect) }
+}
+
 /// The hero while auto-approve is paused: in a wood, the woodpecker pecks a twig that rises from
-/// the leafy branch coming in from the card's right edge, and the **Allow once** leaf hanging
-/// from the twig swings. The bird and the leaf are the GIF's frame; the twig is drawn here, on
-/// the same clock, shaken by the angle the generator's shake file gives that frame.
+/// the leafy branch coming in from the card's right edge, and the leaf hanging from the twig
+/// swings. The bird is the GIF's frame; the twig and the leaf are drawn here, on the same clock,
+/// shaken by the angle the generator's shake file gives that frame while the bird pecks.
 struct WoodlandScene: View {
     let artwork: CGFloat
     let inset: CGFloat
     let animates: Bool
+    let flight: Flight
 
     private static let light = [Color(red: 0.97, green: 0.95, blue: 0.88), Color(red: 0.86, green: 0.90, blue: 0.78)]
     private static let green = Color(red: 0.62, green: 0.78, blue: 0.36)
-    private static let branch = picture("branch"), twig = picture("twig")
+    private static let branch = picture("branch"), twig = picture("twig"), leaf = picture("leaf")
     private static let frames = PeckFrames(gif: "woodland", values: "shake")
+    private static let flying = PeckFrames(gif: "woodland-flight")
+    private static let framed = FlightFrame(above: 155.0 / 380, wide: 665.0 / 510, tall: 535.0 / 380)
 
     var body: some View {
         ZStack {
@@ -102,15 +135,22 @@ struct WoodlandScene: View {
                     }
                 }
             }
-            TimelineView(.animation(minimumInterval: 1 / PeckFrames.rate, paused: !animates)) { timeline in
-                let index = PeckFrames.index(at: timeline.date, animates: animates)
+            TimelineView(.animation(minimumInterval: 1 / Flight.rate, paused: !animates)) { timeline in
+                let now = phase(of: flight, at: timeline.date, animates: animates)
+                let pecking: Int? = if case .pecking(let index) = now { index } else { nil }
                 Canvas { context, size in
                     guard artwork > 0 else { return }
                     let frame = birdFrame(in: size, artwork: artwork, inset: inset)
-                    if let twig = Self.twig { Self.draw(twig, in: &context, frame: frame, shake: Self.frames.value(index)) }
-                    if let bird = Self.frames.image(index) { context.draw(Image(decorative: bird, scale: 1), in: frame) }
+                    let shake = pecking.map(Self.frames.value) ?? 0
+                    if let twig = Self.twig { Self.draw(twig, in: &context, frame: frame, shake: shake) }
+                    if let leaf = Self.leaf {
+                        let clock = animates ? timeline.date.timeIntervalSinceReferenceDate * Flight.rate : Double(pecking ?? 0)
+                        Self.draw(leaf: leaf, in: &context, frame: frame, shake: shake,
+                                  sway: Self.sway(clock: clock, sinceStrike: pecking.flatMap(PeckFrames.sinceStrike)))
+                    }
+                    drawBird(Self.frames, flying: Self.flying, framed: Self.framed, now, in: &context, frame: frame)
                     // Above the bird's head, clear of the leaf.
-                    if let struck = PeckFrames.strike(index) {
+                    if let index = pecking, let struck = PeckFrames.strike(index) {
                         func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: frame.minX + frame.width * x, y: frame.minY + frame.height * y) }
                         drawBubble("tock", in: &context, at: point(0.86, 0.17), other: point(0.79, 0.08),
                                    unit: frame.width * 0.36, tail: -0.2, age: struck.age, odd: struck.odd)
@@ -138,6 +178,31 @@ struct WoodlandScene: View {
         placed.translateBy(x: -pictureBase.x, y: -pictureBase.y)
         placed.draw(Image(nsImage: twig), in: CGRect(origin: .zero, size: pixels(twig)))
     }
+
+    /// The leaf hangs by its stalk from the twig's tip, rising up and to the left, and shakes
+    /// with the twig about its foot. The generator placed it in the scene's units, 510 to the
+    /// frame's width.
+    private static func draw(leaf: NSImage, in context: inout GraphicsContext, frame: CGRect, shake: Double, sway: Double) {
+        let foot = CGPoint(x: frame.minX + frame.width * 0.6157, y: frame.maxY)
+        let tip = CGPoint(x: frame.minX + frame.width * 0.6863, y: frame.minY + frame.height * 0.3316)
+        let stalk = CGPoint(x: 1152, y: 190)
+        var placed = context
+        placed.translateBy(x: foot.x, y: foot.y)
+        placed.rotate(by: .degrees(shake))
+        placed.translateBy(x: tip.x - foot.x, y: tip.y - foot.y)
+        placed.rotate(by: .degrees(sway + 45))
+        let scale = frame.width / 510 * 190 / hypot(stalk.x - 2, stalk.y - 420)
+        placed.scaleBy(x: scale, y: scale)
+        placed.translateBy(x: -stalk.x, y: -stalk.y)
+        placed.draw(Image(nsImage: leaf), in: CGRect(origin: .zero, size: pixels(leaf)))
+    }
+
+    /// The leaf's swing in degrees: slow in the air, on the clock in frames, and a wobble that
+    /// dies away after each strike.
+    private static func sway(clock: Double, sinceStrike: Int?) -> Double {
+        let wobble = sinceStrike.map { $0 < 12 ? 3 * exp(-Double($0) / 3) * sin(Double($0) * 1.7) : 0 } ?? 0
+        return 1.6 * sin(2 * .pi * clock / 48) + wobble
+    }
 }
 
 /// The hero while auto-approve runs: the woodpecker hovers over a big **Y** key and presses it,
@@ -147,24 +212,28 @@ struct KeyScene: View {
     let artwork: CGFloat
     let inset: CGFloat
     let animates: Bool
+    let flight: Flight
 
     private static let light = [Color(red: 0.99, green: 0.96, blue: 0.91), Color(red: 0.98, green: 0.86, blue: 0.77)]
     private static let frames = PeckFrames(gif: "woodpecker", values: "press")
+    private static let flying = PeckFrames(gif: "woodpecker-flight")
+    private static let framed = FlightFrame(above: 169.0 / 327.56, wide: 572.0 / 438, tall: 496.56 / 327.56)
 
     var body: some View {
         ZStack {
             Canvas { context, size in backdrop(&context, size, light: Self.light, glow: coral) }
-            TimelineView(.animation(minimumInterval: 1 / PeckFrames.rate, paused: !animates)) { timeline in
-                let index = PeckFrames.index(at: timeline.date, animates: animates)
+            TimelineView(.animation(minimumInterval: 1 / Flight.rate, paused: !animates)) { timeline in
+                let now = phase(of: flight, at: timeline.date, animates: animates)
+                let pecking: Int? = if case .pecking(let index) = now { index } else { nil }
                 Canvas { context, size in
                     guard artwork > 0 else { return }
                     let frame = birdFrame(in: size, artwork: artwork, inset: inset)
                     // Where the beak strikes and how wide the key is, as fractions of the GIF's frame.
                     let strike = CGPoint(x: frame.minX + frame.width * 0.29, y: frame.minY + frame.height * 0.6493)
                     let side = frame.width * 0.396
-                    Self.drawKey(in: &context, strike: strike, side: side, press: Self.frames.value(index))
-                    if let bird = Self.frames.image(index) { context.draw(Image(decorative: bird, scale: 1), in: frame) }
-                    if let struck = PeckFrames.strike(index) {
+                    Self.drawKey(in: &context, strike: strike, side: side, press: pecking.map(Self.frames.value) ?? 0)
+                    drawBird(Self.frames, flying: Self.flying, framed: Self.framed, now, in: &context, frame: frame)
+                    if let index = pecking, let struck = PeckFrames.strike(index) {
                         drawBubble("tick", in: &context, at: CGPoint(x: strike.x - side * 0.5, y: strike.y - side * 0.6),
                                    other: CGPoint(x: strike.x - side * 0.16, y: strike.y - side * 0.74),
                                    unit: side, tail: 0.18, age: struck.age, odd: struck.odd)
@@ -245,27 +314,21 @@ struct KeyScene: View {
 }
 
 /// A woodpecker's GIF, one frame at a time, and the value its generator writes beside it for
-/// each frame: how far the key is pressed, or the angle the twig is shaken by. A frame is
-/// decoded when shown, never all kept.
+/// each frame of a pecking loop: how far the key is pressed, or the angle the twig is shaken
+/// by. A frame is decoded when shown, never all kept.
 final class PeckFrames {
-    static let rate = 25.0
     private let source: CGImageSource?
     private let values: [Double]
 
-    init(gif: String, values name: String) {
+    init(gif: String, values name: String? = nil) {
         source = Bundle.main.url(forResource: gif, withExtension: "gif").flatMap { CGImageSourceCreateWithURL($0 as CFURL, nil) }
-        values = Self.read(name)
+        values = name.map(Self.read) ?? []
     }
 
     private static func read(_ name: String) -> [Double] {
         Bundle.main.url(forResource: name, withExtension: "json")
             .flatMap { try? Data(contentsOf: $0) }
             .flatMap { try? JSONDecoder().decode([Double].self, from: $0) } ?? []
-    }
-
-    /// The frame to show at `date`: the clock's while it animates, else a still one.
-    static func index(at date: Date, animates: Bool) -> Int {
-        animates ? Int(date.timeIntervalSinceReferenceDate * rate) : Demo.on ? Demo.frame : 0
     }
 
     func image(_ index: Int) -> CGImage? {
@@ -287,5 +350,12 @@ final class PeckFrames {
         let frame = index % presses.count
         guard let last = strikes.lastIndex(where: { $0 <= frame && frame - $0 < 4 }) else { return nil }
         return (frame - strikes[last], last % 2 == 1)
+    }
+
+    /// How many frames ago the last strike of the loop landed; nil before the loop's first.
+    static func sinceStrike(_ index: Int) -> Int? {
+        guard !presses.isEmpty else { return nil }
+        let frame = index % presses.count
+        return strikes.last(where: { $0 <= frame }).map { frame - $0 }
     }
 }
